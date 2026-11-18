@@ -1,3 +1,4 @@
+
 #include "subj.h"
 
 #include <cstdlib>
@@ -153,7 +154,20 @@ namespace
     };
 }
 
+bool BasePiece::operator>(const BasePiece& right) const
+{
+    return this->GetType() > right.GetType();
+}
 
+bool BasePiece::operator<(const BasePiece& right) const
+{
+    return this->GetType() < right.GetType();
+}
+
+bool BasePiece::operator==(Color color) const
+{
+    return GetColor() == color;
+}
 
 BasePiece* BasePiece::Create(PieceType type)
 {
@@ -168,7 +182,6 @@ BasePiece* BasePiece::Create(PieceType type)
     }
     return nullptr;
 }
-
 
 bool BasePiece::CanAttack(int targetX, int targetY) const
 {
@@ -213,39 +226,42 @@ void BasePiece::Print() const
         << (color == Color::White ? "White" : "Black") << '\n';
 }
 
-BasePiece* ChessList::GetPiece(int index)
+const BasePiece& ChessList::operator[](int index) const
 {
-    return dynamic_cast<BasePiece*>(GetItem(index));
+    return *GetPiece(index);
+}
+
+const BasePiece* ChessList::GetPiece(int index) const
+{
+    return dynamic_cast<const BasePiece*>(GetItem(index));
 }
 
 void ChessList::Print() const
 {
-    if (!Head())
+    const int count = Count();
+    if (count == 0)
     {
         std::cout << "List is empty.\n";
         return;
     }
 
-    int index = 0;
-    for (const Item* item = Head(); item; item = item->Next(), ++index)
+    for (int i = 0; i < count; ++i)
     {
-        if (const BasePiece* piece = dynamic_cast<const BasePiece*>(item))
-        {
-            std::cout << index << ". ";
-            piece->Print();
-        }
+        std::cout << i << ". ";
+        (*this)[i].Print();
     }
 }
 
 void ChessList::FindByColor(Color color) const
 {
     bool found = false;
-    for (const Item* item = Head(); item; item = item->Next())
+    const int count = Count();
+    for (int i = 0; i < count; ++i)
     {
-        const BasePiece* piece = dynamic_cast<const BasePiece*>(item);
-        if (piece && piece->GetColor() == color)
+        const BasePiece& piece = (*this)[i];
+        if (piece == color)
         {
-            piece->Print();
+            piece.Print();
             found = true;
         }
     }
@@ -265,12 +281,13 @@ void ChessList::FindByAttack(int x, int y, bool mustAttack) const
     }
 
     bool found = false;
-    for (const Item* item = Head(); item; item = item->Next())
+    const int count = Count();
+    for (int i = 0; i < count; ++i)
     {
-        const BasePiece* piece = dynamic_cast<const BasePiece*>(item);
-        if (piece && piece->CanAttack(x, y) == mustAttack)
+        const BasePiece& piece = (*this)[i];
+        if (piece.CanAttack(x, y) == mustAttack)
         {
-            piece->Print();
+            piece.Print();
             found = true;
         }
     }
@@ -289,18 +306,11 @@ void ChessList::SortByRank(bool ascending)
         bool swapped = false;
         for (int i = 0; i < end; ++i)
         {
-            const BasePiece* left = GetPiece(i);
-            const BasePiece* right = GetPiece(i + 1);
-            if (!left || !right)
-            {
-                continue;
-            }
+            const BasePiece& left = (*this)[i];
+            const BasePiece& right = (*this)[i + 1];
 
-            const PieceType leftType = left->GetType();
-            const PieceType rightType = right->GetType();
-            if (ascending ? leftType > rightType : leftType < rightType)
+            if (ascending ? left > right : left < right)
             {
-                // Move the left node past the right one using the List interface.
                 Insert(Remove(i), i + 1);
                 swapped = true;
             }

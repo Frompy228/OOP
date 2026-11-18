@@ -29,13 +29,13 @@ public:
 
 	void Add(Item* item);
 	void Delete(int number);
-	Item* GetItem(int number);
+	const Item* GetItem(int number) const;
 	Item* Remove(int number);
 	Item* Remove(Item* item);
 	void Insert(Item* item, int number);
-	int Count();
+	int Count() const;
 	void Clear();
-	int GetIndex(Item* item);
+	int GetIndex(const Item* item) const;
 
 protected:
 	Item* head = nullptr;

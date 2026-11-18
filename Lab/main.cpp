@@ -153,7 +153,7 @@ int main()
             break;
 
         case 8:
-            if (BasePiece* piece = list.GetPiece(index))
+            if (const BasePiece* piece = list.GetPiece(index))
             {
                 std::cout << "Index: " << list.GetIndex(piece) << '\n';
             }
