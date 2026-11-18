@@ -1,4 +1,7 @@
+
 #pragma once
+
+#include <string>
 
 #include "list.h"
 
@@ -10,6 +13,10 @@ class BasePiece : public Item
 public:
     BasePiece(const BasePiece&) = delete;
     BasePiece& operator=(const BasePiece&) = delete;
+
+    bool operator>(const BasePiece& right) const;
+    bool operator<(const BasePiece& right) const;
+    bool operator==(Color color) const;
 
     static BasePiece* Create(PieceType type);
 
@@ -37,7 +44,8 @@ public:
     ChessList(const ChessList&) = delete;
     ChessList& operator=(const ChessList&) = delete;
 
-    BasePiece* GetPiece(int index);
+    const BasePiece& operator[](int index) const;
+    const BasePiece* GetPiece(int index) const;
 
     void Print() const;
     void FindByColor(Color color) const;

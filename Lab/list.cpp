@@ -26,10 +26,10 @@ void List::Add(Item* item)
 	item->owner = this;
 }
 
-int List::Count()
+int List::Count() const
 {
 	int count = 0;
-	Item* cur = head;
+	const Item* cur = head;
 
 	while (cur != NULL)
 	{
@@ -40,14 +40,14 @@ int List::Count()
 	return count;
 }
 
-Item* List::GetItem(int number)
+const Item* List::GetItem(int number) const
 {
 	if (number < 0)
 	{
 		return NULL;
 	}
 
-	Item* current = head;
+	const Item* current = head;
 
 	for (int i = 0; i < number; i++)
 	{
@@ -64,7 +64,7 @@ Item* List::GetItem(int number)
 
 Item* List::Remove(int number)
 {
-	return Remove(GetItem(number));
+	return Remove(const_cast<Item*>(GetItem(number)));
 }
 
 Item* List::Remove(Item* cur)
@@ -115,7 +115,7 @@ void List::Insert(Item* item, int number)
 		return;
 	}
 
-	Item* current = GetItem(number);
+	Item* current = const_cast<Item*>(GetItem(number));
 
 	if (current == NULL)
 	{
@@ -144,14 +144,14 @@ void List::Insert(Item* item, int number)
 	current->prev = item;
 }
 
-int List::GetIndex(Item* item)
+int List::GetIndex(const Item* item) const
 {
 	if (item == NULL)
 	{
 		return -1;
 	}
 
-	Item* cur = head;
+	const Item* cur = head;
 	int number = 0;
 	while (cur != NULL)
 	{
